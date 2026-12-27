@@ -63,10 +63,12 @@ def gen_cdf(data, lower, upper, size):
 
     # Create a KDE & CDF of the data
     kde = stats.gaussian_kde(data)
+    # Match the kernel standard deviation used by gaussian_kde.
+    kernel_std = np.sqrt(kde.covariance[0, 0])
     dat_range = np.linspace(lower, upper, insize)
     dat_eval = np.linspace(lower, upper, size)
 
-    cdf = np.array(tuple(ndtr(np.ravel(item - kde.dataset) / kde.factor).mean() for item in dat_range))
+    cdf = np.array(tuple(ndtr(np.ravel(item - kde.dataset) / kernel_std).mean() for item in dat_range))
 
     # Use interpolation for fast CDF upsampling
     if size > insize:
